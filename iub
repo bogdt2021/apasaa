@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diana, mă iubești?</title>
+  <meta name="description" content="O pagină tematică roz cu inimioare pentru a întreba: Diana, mă iubești?" />
+  <style>
+    :root{
+      --bg: #ffe4f1;
+      --bg2:#ffd1e6;
+      --card:#ffffffcc;
+      --primary:#ff4d8d;
+      --primary-700:#ff2f7a;
+      --text:#7a1040;
+      --accent:#ff8fb8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+      color:var(--text);
+      background: radial-gradient(circle at 20% 20%, var(--bg) 0, var(--bg2) 60%, #ffcbe2 100%);
+      overflow:hidden;
+    }
+
+    /* Floating hearts background */
+    .hearts{
+      position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;
+    }
+    .heart{ position:absolute; font-size:24px; opacity:.85; animation: floatUp linear forwards; filter: drop-shadow(0 6px 10px #ff7aae80); }
+    @keyframes floatUp{
+      0%{ transform: translateY(110vh) scale(.9) rotate(0deg); opacity:.0 }
+      10%{ opacity:.9 }
+      100%{ transform: translateY(-15vh) scale(1.2) rotate(20deg); opacity:0 }
+    }
+
+    /* Center card */
+    .wrap{ position:relative; z-index:1; height:100%; display:grid; place-items:center; padding:24px; }
+    .card{
+      width:min(680px, 92vw);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px #ff5c9a40;
+      padding: clamp(20px, 6vw, 36px);
+      text-align:center;
+      border: 2px solid #ffc0d6;
+    }
+    h1{
+      margin: 0 0 10px; font-size: clamp(28px, 6vw, 44px);
+      line-height:1.1; color: var(--primary);
+      text-shadow: 0 2px 0 #fff;
+    }
+    p.lead{ margin: 6px 0 22px; font-size: clamp(16px, 3.5vw, 20px); opacity:.85 }
+
+    .buttons{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+    .btn{
+      appearance:none; border:0; cursor:pointer; font-weight:700; letter-spacing:.2px;
+      padding:14px 22px; border-radius:999px; transition: transform .12s ease, box-shadow .12s ease, background .2s;
+      box-shadow: 0 8px 16px #ff77ab55;
+    }
+    .btn-primary{
+      background: linear-gradient(180deg, var(--primary), var(--primary-700));
+      color:white;
+    }
+    .btn-secondary{
+      background: #ffe1ee; color: var(--primary-700); border:2px solid #ffc0d8;
+    }
+    .btn:active{ transform: translateY(1px) scale(.98) }
+    .btn:hover{ box-shadow: 0 10px 22px #ff77ab77 }
+
+    .answer{ display:none; margin-top:20px; font-size: clamp(18px, 4.5vw, 28px); }
+    .answer .big-heart{ font-size: clamp(48px, 12vw, 96px); display:block; margin-top:10px; animation: heartbeat 1.3s infinite; }
+    @keyframes heartbeat{ 0%,40%,80%,100%{ transform: scale(1) } 20%,60%{ transform: scale(1.12) } }
+
+    /* little decorative hearts on the title */
+    .title-deco{ display:inline-flex; gap:10px; vertical-align:middle; margin-left:6px }
+    .title-deco span{ display:inline-block; transform: translateY(2px); animation: pop .9s ease-in-out infinite alternate; }
+    .title-deco span:nth-child(2){ animation-delay:.15s }
+    .title-deco span:nth-child(3){ animation-delay:.3s }
+    @keyframes pop { from{ transform: translateY(2px) scale(1)} to{ transform: translateY(-2px) scale(1.12)} }
+
+    footer{ margin-top:22px; font-size:12px; opacity:.6 }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="bg"></div>
+
+  <div class="wrap">
+    <main class="card" role="main">
+      <h1>
+        Diana, mă iubești?
+        <span class="title-deco" aria-hidden="true"><span>💗</span><span>💖</span><span>💗</span></span>
+      </h1>
+      <p class="lead">Răspunde sincer… am un presentiment frumos. ✨</p>
+
+      <div class="buttons" id="actions">
+        <button class="btn btn-primary" id="yes">Da</button>
+        <button class="btn btn-secondary" id="no">Nu</button>
+      </div>
+
+      <div class="answer" id="answer" aria-live="polite"></div>
+
+      <footer>Temă: iubire roz & inimioare</footer>
+    </main>
+  </div>
+
+  <script>
+    // Floating hearts generator
+    (function hearts(){
+      const bg = document.getElementById('bg');
+      const emojis = ['💖','💗','💘','💕','💞','💓'];
+      function spawn(){
+        const el = document.createElement('div');
+        el.className = 'heart';
+        el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        const left = Math.random()*100; // vw
+        const duration = 6 + Math.random()*6; // seconds
+        const delay = Math.random()*2;
+        el.style.left = left + 'vw';
+        el.style.animationDuration = duration+'s';
+        el.style.animationDelay = delay+'s';
+        el.style.transform = `translateY(110vh) scale(${0.8 + Math.random()*0.6}) rotate(${(Math.random()*30-15)}deg)`;
+        bg.appendChild(el);
+        setTimeout(()=> bg.removeChild(el), (duration+delay)*1000);
+      }
+      setInterval(spawn, 350);
+    })();
+
+    // Interactions
+    const yesBtn = document.getElementById('yes');
+    const noBtn = document.getElementById('no');
+    const actions = document.getElementById('actions');
+    const answer = document.getElementById('answer');
+
+    yesBtn.addEventListener('click', () => {
+      actions.style.display = 'none';
+      answer.style.display = 'block';
+      answer.innerHTML = `Știam eu! 💫<br/>Și eu te iubesc mult, Diana!<span class="big-heart" role="img" aria-label="inimă">❤️</span>`;
+      document.title = 'Știam eu, Diana! ❤️';
+    });
+
+    // Opțional: la "Nu" doar un mic tremurat jucăuș
+    noBtn.addEventListener('click', () => {
+      noBtn.style.transform = 'translateY(0) scale(.98)';
+      setTimeout(()=> noBtn.style.transform = '', 120);
+    });
+  </script>
+</body>
+</html>
